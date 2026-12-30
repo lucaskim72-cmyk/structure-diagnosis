@@ -366,6 +366,9 @@ $('leadForm').addEventListener('submit', async (ev) => {
   const payload = {
     website: $('fWebsite').value,
     submission_id: submissionId,
+    category: '승계·지분',
+    tool_id: 'succession-dividend',
+    tool_name: '가업승계·배당 골든타임 자가진단',
     email,
     name: $('fName').value.trim(),
     company: $('fCompany').value.trim(),

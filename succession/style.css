@@ -55,6 +55,17 @@ body {
   padding: 44px 0 48px;
 }
 
+.hub-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold-soft);
+  text-decoration: none;
+  opacity: 0.9;
+}
+.hub-back:hover { opacity: 1; text-decoration: underline; }
+
 .eyebrow {
   margin: 0 0 14px;
   font-size: 0.82rem;
