@@ -9,7 +9,7 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <div id="trialBand" class="band" role="status">
+  <div id="trialBand" class="band" role="status" hidden>
     시험판 · 현행 법령 원문 확인 전 (공개 배포 금지 · 미확인 법령 수치는 '확인 필요'로 표시)
   </div>
 
@@ -97,17 +97,17 @@
         </p>
 
         <div id="resultActions" class="actions">
-          <a id="consultBtn" class="btn primary" href="https://forms.gle/KujbTks8AMexGHqx5" target="_blank" rel="noopener">
+          <a id="consultBtn" class="btn primary" href="https://pf.kakao.com/_MFxkCX/chat" target="_blank" rel="noopener">
             우리 회사 배당·승계 순서, 30분 무료 점검 받기
           </a>
           <button type="button" id="openGateBtn" class="btn secondary">
-            항목별 상세 리포트 이메일로 받기
+            항목별 상세 리포트 보기
           </button>
         </div>
 
         <!-- 5. 이메일 게이트 → 상세 리포트 개방 -->
         <div id="gateBox" class="gate" hidden>
-          <h3>항목별 상세 리포트 열기 및 이메일 신청</h3>
+          <h3>항목별 상세 리포트 보기</h3>
           <p class="muted">15개 문항별 상세 해설·근거 조문·배당/승계 교차 경로 추천을 바로 펼쳐 보실 수 있습니다. 이메일만 필수이며, 마케팅 수신은 선택입니다.</p>
           <form id="leadForm" novalidate>
             <div class="hp" aria-hidden="true">
@@ -129,17 +129,22 @@
               </div>
             </div>
             <div class="field">
-              <label for="fPhone">연락처 (선택 · 상담 요청 시에만)</label>
+              <label for="fPhone" id="phoneLabel">연락처 (선택)</label>
               <input id="fPhone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000">
             </div>
+
+            <label class="chk">
+              <input id="fWantsConsult" type="checkbox">
+              <span>30분 무료 점검도 함께 신청합니다 (연락처 필요)</span>
+            </label>
 
             <div class="consent-box">
               <p class="consent-detail">
                 <strong>개인정보 수집·이용 안내</strong><br>
                 수집 항목: 이메일(필수), 성함·회사명·연락처(선택), 자가진단 응답·신호등 결과<br>
-                이용 목적: 항목별 상세 리포트 제공·발송 및 상담 요청 시 연락<br>
-                보유 기간: 수집일부터 2년 또는 삭제 요청 시까지 <span class="placeholder">(제안값 · 대표님 확정 대기)</span><br>
-                동의를 거부할 권리가 있으며, 필수 동의 거부 시 이메일 리포트 신청이 제한됩니다.
+                이용 목적: 항목별 상세 리포트 제공(화면) 및 상담 요청 시 연락<br>
+                보유 기간: 수집일부터 1년 또는 동의 철회·삭제 요청 시까지<br>
+                동의를 거부할 권리가 있으며, 필수 동의 거부 시 상세 리포트 신청이 제한됩니다.
               </p>
               <label class="chk">
                 <input id="fAgreePrivacy" type="checkbox" required>
@@ -159,6 +164,10 @@
         <!-- 상세 리포트 (이메일 제출 후 즉시 개방) -->
         <div id="detailReport" class="report" hidden>
           <p id="leadModeMsg" class="ok" role="status"></p>
+          <div id="leadFallback" class="report-tools" hidden>
+            <a class="btn primary" href="https://pf.kakao.com/_MFxkCX/chat" target="_blank" rel="noopener">카카오톡으로 신청하기</a>
+            <a id="mailFallbackBtn" class="btn ghost" href="mailto:lucaskim72@gmail.com">이메일로 신청하기</a>
+          </div>
           <h3 class="sub-h">지금 점검이 시급한 항목</h3>
           <div id="listBad"></div>
           <h3 class="sub-h">시간을 더 쌓거나 서류 확인이 필요한 항목</h3>

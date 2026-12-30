@@ -30,11 +30,13 @@ function el(tag, cls, text) {
 }
 
 const STATIC_CFG = {
-  consultUrl: 'https://forms.gle/KujbTks8AMexGHqx5',
+  consultUrl: 'https://pf.kakao.com/_MFxkCX/chat',
   daponUrl: 'https://dapon.co.kr/?utm_source=succession_dividend&utm_medium=referral&utm_campaign=yt_structure',
   payTest: false,
   providers: [],
   utmCampaignDefault: 'yt_structure',
+  // 공개 페이지용 Apps Script 웹 앱 주소(/exec). 비어 있으면 이메일을 받지 않고 상세 리포트를 바로 연다.
+  leadEndpoint: 'https://script.google.com/macros/s/AKfycbxsInk81t_-05XXE_EU6Noov2-Bhu5xL1cE7k0zwdkxBQkB7IjAwkg59xiFBxf20Vhj/exec',
   staticMode: true,
 };
 
@@ -45,7 +47,7 @@ async function loadConfig() {
     const ct = r.headers.get('content-type') || '';
     if (!ct.includes('application/json')) return { ...STATIC_CFG };
     const d = await r.json();
-    return { ...STATIC_CFG, ...d, staticMode: false };
+    return { ...STATIC_CFG, leadEndpoint: '', ...d, staticMode: false };
   } catch {
     return { ...STATIC_CFG };
   }
@@ -64,12 +66,10 @@ const sendEvent = (name) => {
 };
 
 // 시험판 배너 제어
-if (allVerified(legal)) {
-  $('trialBand').hidden = true;
-}
+$('trialBand').hidden = allVerified(legal);
 
 // 상담 및 보조 링크 설정
-$('consultBtn').href = cfg.consultUrl || 'https://forms.gle/KujbTks8AMexGHqx5';
+$('consultBtn').href = cfg.consultUrl || 'https://pf.kakao.com/_MFxkCX/chat';
 $('daponFooterLink').href = cfg.daponUrl;
 $('daponReportLink').href = cfg.daponUrl;
 
@@ -190,7 +190,7 @@ function renderResult() {
   $('stickyBtn').dataset.mode = 'consult';
 
   sendEvent('diag_complete');
-  if (cfg.staticMode) {
+  if (cfg.staticMode && !cfg.leadEndpoint) {
     $('openGateBtn').hidden = true;
     unlockDetailReport('static');
   }
@@ -226,6 +226,10 @@ function unlockDetailReport(mode) {
   $('leadModeMsg').textContent =
     mode === 'static'
       ? '항목별 상세 리포트와 우선 검토 경로를 바로 확인하실 수 있습니다. 재무제표 기반 맞춤 검토가 필요하시면 위 "30분 무료 점검 받기"를 신청해 주세요.'
+      : mode === 'consult'
+      ? '30분 점검 신청이 접수되었습니다. 남겨 주신 연락처로 연락드리겠습니다. 아래 상세 리포트도 바로 확인하실 수 있습니다.'
+      : mode === 'failed'
+      ? '신청이 저장되지 않았을 수 있습니다. 상세 리포트는 아래에서 바로 보실 수 있고, 신청은 위에서 다시 누르거나 카카오톡·이메일로 남겨 주세요.'
       : mode === 'sheet'
       ? '리포트 신청이 접수되었습니다. 아래 항목별 상세 리포트를 바로 확인하실 수 있습니다.'
       : '로컬 미리보기 모드로 저장되었습니다(LEAD_ENDPOINT 미연결 · 공개 배포 전). 아래 상세 리포트를 확인하실 수 있습니다.';
@@ -241,9 +245,11 @@ function unlockDetailReport(mode) {
     pathBox.append(div);
   }
 
-  $('gateBox').hidden = true;
+  $('gateBox').hidden = mode !== 'failed'; // 저장 실패면 다시 보낼 수 있게 신청 칸을 남긴다
+  $('leadFallback').hidden = mode !== 'failed';
+  if (mode === 'sheet' || mode === 'consult') $('openGateBtn').hidden = true;
   $('detailReport').hidden = false;
-  $('detailReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $(mode === 'failed' ? 'leadFallback' : 'detailReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // 버튼 바인딩
@@ -291,9 +297,48 @@ $('restartBtn').addEventListener('click', () => {
   for (const k of Object.keys(answers)) delete answers[k];
   cur = 0;
   lastResult = null;
+  submissionId = '';
+  $('openGateBtn').hidden = false;
+  $('leadFallback').hidden = true;
   $('stickyBtn').textContent = '3분 무료 자가진단 시작';
   delete $('stickyBtn').dataset.mode;
   openQuiz();
+});
+
+// 같은 신청을 다시 눌러도 시트에 두 줄이 생기지 않게 하는 접수번호
+let submissionId = '';
+
+// 서버가 있으면 /api/lead, 공개 정적 페이지면 Apps Script 로 직접 보낸다.
+// Apps Script 는 사전 요청(preflight)을 처리하지 못하므로 text/plain 으로 보낸다.
+async function sendLead(payload) {
+  if (!cfg.staticMode) return postJson('./api/lead', payload);
+  const { utm: u, ...rest } = payload;
+  const r = await fetch(cfg.leadEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ type: 'lead', ...rest, ...u }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok && data.ok === true, status: data.reason === 'too_many' ? 429 : r.status, data: { ...data, mode: 'sheet' } };
+}
+
+function setMailFallback(payload) {
+  const subject = `[가업승계·배당 ${payload.wants_consult ? '30분 점검' : '리포트'} 신청] ${payload.company || '법인'}`;
+  const body = [
+    `회사명: ${payload.company || '-'}`,
+    `성함: ${payload.name || '-'}`,
+    `회신 이메일: ${payload.email}`,
+    `연락처: ${payload.phone || '-'}`,
+    `신호등(승계/배당/상속): ${payload.signals.join(' / ')}`,
+  ].join('\n');
+  $('mailFallbackBtn').href = `mailto:lucaskim72@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// 내용을 고치면 새 신청으로 본다(고친 내용이 중복으로 버려지지 않게)
+$('leadForm').addEventListener('input', () => { submissionId = ''; });
+$('fWantsConsult').addEventListener('change', () => {
+  $('phoneLabel').textContent = $('fWantsConsult').checked ? '연락처 (필수)' : '연락처 (선택)';
 });
 
 $('leadForm').addEventListener('submit', async (ev) => {
@@ -308,30 +353,50 @@ $('leadForm').addEventListener('submit', async (ev) => {
     $('leadErr').textContent = '[필수] 개인정보 수집·이용에 동의해 주셔야 상세 리포트를 신청하실 수 있습니다.';
     return;
   }
+  const phone = $('fPhone').value.trim();
+  const wantsConsult = $('fWantsConsult').checked;
+  if ((wantsConsult && !phone) || (phone && !/^[0-9+\- ]{7,20}$/.test(phone))) {
+    $('leadErr').textContent = phone ? '연락처는 숫자와 - 로 입력해 주세요.' : '30분 점검을 신청하시려면 연락처를 입력해 주세요.';
+    $('fPhone').focus();
+    return;
+  }
   if (!lastResult) return;
 
+  submissionId = submissionId || crypto.randomUUID();
+  const payload = {
+    website: $('fWebsite').value,
+    submission_id: submissionId,
+    email,
+    name: $('fName').value.trim(),
+    company: $('fCompany').value.trim(),
+    phone,
+    wants_consult: wantsConsult,
+    agree_privacy: $('fAgreePrivacy').checked,
+    agree_marketing: $('fAgreeMarketing').checked,
+    answers,
+    signals: lastResult.signals,
+    counts: lastResult.counts,
+    utm,
+    page: location.pathname,
+  };
   $('leadSubmitBtn').disabled = true;
-  $('leadSubmitBtn').textContent = '처리 중…';
+  $('leadSubmitBtn').textContent = '접수 중…';
   try {
-    const res = await postJson('/api/lead', {
-      website: $('fWebsite').value,
-      email,
-      name: $('fName').value.trim(),
-      company: $('fCompany').value.trim(),
-      phone: $('fPhone').value.trim(),
-      agree_privacy: $('fAgreePrivacy').checked,
-      agree_marketing: $('fAgreeMarketing').checked,
-      answers,
-      signals: lastResult.signals,
-      counts: lastResult.counts,
-      utm,
-      page: location.pathname,
-    });
-    if (!res.ok) {
-      $('leadErr').textContent = res.status === 429 ? '잠시 후 다시 시도해 주세요(요청 횟수 제한).' : '입력값을 다시 확인해 주세요.';
-      return;
+    const res = await sendLead(payload).catch(() => ({ ok: false, status: 0, data: {} }));
+    if (res.ok) {
+      submissionId = '';
+      const mode = res.data.mode || 'local_preview';
+      unlockDetailReport(mode === 'sheet' && wantsConsult ? 'consult' : mode);
+    } else if (res.status === 429) {
+      $('leadErr').textContent = '잠시 후 다시 시도해 주세요(요청 횟수 제한).';
+    } else if (res.status === 400) {
+      $('leadErr').textContent = '입력값을 다시 확인해 주세요.';
+    } else {
+      // 저장 여부를 확인할 수 없으면 접수됐다고 말하지 않고, 다른 신청 길을 함께 보여준다.
+      $('leadErr').textContent = '자동 접수를 확인하지 못했습니다. 다시 누르거나 아래 버튼으로 신청해 주세요.';
+      setMailFallback(payload);
+      unlockDetailReport('failed');
     }
-    unlockDetailReport(res.data.mode || 'local_preview');
   } finally {
     $('leadSubmitBtn').disabled = false;
     $('leadSubmitBtn').textContent = '상세 리포트 보기 및 신청';
