@@ -7,6 +7,7 @@
   <meta name="description" content="재무제표 숫자 없이 15문항 · 3분. 승계 준비도·잉여금·배당 정책·상속·유언 준비를 신호등 3칸 구간으로 점검합니다.">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="../cross-hub.js"></script>
 </head>
 <body>
   <div id="trialBand" class="band" role="status" hidden>
@@ -16,7 +17,7 @@
   <!-- 1. 히어로 (Above the Fold · 내비게이션 없음 · 단일 주 버튼) -->
   <header class="hero">
     <div class="wrap">
-      <a href="../" class="hub-back">← 전체 자가진단 센터로 돌아가기</a>
+      <a href="../" class="hub-back-pill">← 전체 자가진단 센터 보기 (5종)</a>
       <p class="eyebrow"><span class="logo-badge">SD</span> 스트럭쳐디자인 · BUSINESS SUCCESSION &amp; DIVIDEND</p>
       <h1>쌓인 이익잉여금,<br><em>배당이 먼저일까요 승계가 먼저일까요?</em></h1>
       <p class="sub">재무제표 숫자 없이 15문항 · 약 3분.<br>승계 준비도 · 잉여금·배당 정책 · 상속·유언 준비를 신호등 3칸으로 한 번에 점검합니다.</p>
@@ -262,6 +263,9 @@
       </div>
     </section>
   </main>
+
+  <!-- 다른 영역 교차 추천 (catalog.json 동적 로드) -->
+  <section id="crossHubSection" class="wrap section cross-hub-section" data-current-tool="succession-dividend" data-catalog-url="../catalog.json" data-hub-url="../" hidden></section>
 
   <!-- 9. 푸터 · 보조 CTA -->
   <footer class="footer">
