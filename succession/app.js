@@ -30,7 +30,7 @@ function el(tag, cls, text) {
 }
 
 const STATIC_CFG = {
-  consultUrl: 'https://pf.kakao.com/_MFxkCX/chat',
+  consultUrl: '',
   daponUrl: 'https://dapon.co.kr/?utm_source=succession_dividend&utm_medium=referral&utm_campaign=yt_structure',
   payTest: false,
   providers: [],
@@ -69,7 +69,7 @@ const sendEvent = (name) => {
 $('trialBand').hidden = allVerified(legal);
 
 // 상담 및 보조 링크 설정
-$('consultBtn').href = cfg.consultUrl || 'https://pf.kakao.com/_MFxkCX/chat';
+$('consultBtn').href = cfg.consultUrl || '#gateBox';
 $('daponFooterLink').href = cfg.daponUrl;
 $('daponReportLink').href = cfg.daponUrl;
 
@@ -229,7 +229,7 @@ function unlockDetailReport(mode) {
       : mode === 'consult'
       ? '30분 점검 신청이 접수되었습니다. 남겨 주신 연락처로 연락드리겠습니다. 아래 상세 리포트도 바로 확인하실 수 있습니다.'
       : mode === 'failed'
-      ? '신청이 저장되지 않았을 수 있습니다. 상세 리포트는 아래에서 바로 보실 수 있고, 신청은 위에서 다시 누르거나 카카오톡·이메일로 남겨 주세요.'
+      ? '신청이 저장되지 않았을 수 있습니다. 상세 리포트는 아래에서 바로 보실 수 있고, 신청은 위에서 다시 누르거나 전화·이메일로 남겨 주세요.'
       : mode === 'sheet'
       ? '리포트 신청이 접수되었습니다. 아래 항목별 상세 리포트를 바로 확인하실 수 있습니다.'
       : '로컬 미리보기 모드로 저장되었습니다(LEAD_ENDPOINT 미연결 · 공개 배포 전). 아래 상세 리포트를 확인하실 수 있습니다.';
@@ -252,12 +252,21 @@ function unlockDetailReport(mode) {
   $(mode === 'failed' ? 'leadFallback' : 'detailReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function openConsultGate() {
+  $('gateBox').hidden = false;
+  $('fWantsConsult').checked = true;
+  $('phoneLabel').textContent = '연락처 (필수)';
+  $('gateBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => $('fEmail').focus({ preventScroll: true }), 250);
+}
+
 // 버튼 바인딩
 $('startBtn').addEventListener('click', openQuiz);
 $('stickyBtn').addEventListener('click', () => {
   if ($('stickyBtn').dataset.mode === 'consult') {
     sendEvent('cta_booking_click');
-    window.open($('consultBtn').href, '_blank', 'noopener');
+    if (cfg.consultUrl) window.open(cfg.consultUrl, '_blank', 'noopener');
+    else openConsultGate();
   } else {
     openQuiz();
   }
@@ -289,7 +298,13 @@ $('openGateBtn').addEventListener('click', () => {
   $('fEmail').focus();
 });
 
-$('consultBtn').addEventListener('click', () => sendEvent('cta_booking_click'));
+$('consultBtn').addEventListener('click', (ev) => {
+  sendEvent('cta_booking_click');
+  if (!cfg.consultUrl) {
+    ev.preventDefault();
+    openConsultGate();
+  }
+});
 $('daponFooterLink').addEventListener('click', () => sendEvent('cta_dapon_click'));
 $('daponReportLink').addEventListener('click', () => sendEvent('cta_dapon_click'));
 $('printBtn').addEventListener('click', () => window.print());

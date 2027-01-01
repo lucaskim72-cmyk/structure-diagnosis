@@ -1,0 +1,17 @@
+{
+  "_note": "국회 심사 전 개정안. 현행법이 아니다. 2027-01-01 국회 의안정보시스템 조회 결과 소관위(기후에너지환경노동위원회) 계류·의결 결과 공란(세부 심사 단계는 별도 확인 필요). status 가 pending 이 아니면 화면은 연도·금액을 표시하지 않는다. show_on_default=false 이면 기본 연초 점검 유입에서 비노출하고 ?topic=reserve 유입에서만 표시한다.",
+  "verified": false,
+  "status": "pending",
+  "show_on_default": false,
+  "bill_no": "2224028",
+  "title": "근로자퇴직급여 보장법 전부개정법률안",
+  "source": "의안 부칙 제1조제2항",
+  "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_EC7BDCE3A7144C42ABF32012033C27",
+  "checked_at": "2027-01-01",
+  "phases": [
+    { "min": 100, "from": "2028-01-01" },
+    { "min": 10, "from": "2029-01-01" },
+    { "min": 1, "from": "2030-01-01" }
+  ],
+  "edge_margin": 2
+}
