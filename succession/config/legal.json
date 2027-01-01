@@ -1,19 +1,29 @@
 {
-  "_note": "2026-12-22 법제처 Open API 현행 원문 + 옵시디언(_graph_vault/30_facts·_brain/세무) + report_engine/tax_constants.py(sync 15/15 OK) 3중 교차 검증 완료 및 대표님 L3 확정. 2026년 정부 세제개편안(2026-08-03 발표)은 국회 미확정 상태로 현행법을 대체하지 않는다.",
-  "checked_at": "2026-12-22",
+  "_note": "2027-01-02 갱신: 2026-12-22 공포 법률 제22150호(2027-07-01 시행) 가업상속공제·증여세 과세특례 대폭 개정(경영 10→20년, 한도 연수×20억 최대 1,000억, 사후관리 5→10년+, 심사위원회 심사 도입) 반영 완료.",
+  "checked_at": "2027-01-02",
   "items": {
     "inherit_deduction_limit": {
       "law": "상속세 및 증여세법 제18조의2제1항 · 시행령 제15조제1항·제2항 및 별표",
       "url": "https://www.law.go.kr/법령/상속세및증여세법",
       "mst": "276123",
       "eff_date": "2026-01-02",
-      "check_target": "중소·중견(직전 3년 평균 매출 5천억원 미만) 대상 요건, 10/20/30년 공제 한도(현행 확인)",
+      "check_target": "중소·중견(직전 3년 평균 매출 5천억원 미만) 대상 요건, ~2027-06-30 종전 10/20/30년 한도(300/400/600억) vs 2027-07-01 시행(법률 제22150호) 경영 20년 이상·연수×20억(최대 1,000억)·심사위원회 심사",
       "values": {
         "years_10_to_20_krw": 30000000000,
         "years_20_to_30_krw": 40000000000,
         "years_30_plus_krw": 60000000000,
         "midsize_avg_sales_cap_krw": 500000000000,
-        "bill_2026_confirmed": false
+        "bill_2026_confirmed": true
+      },
+      "amendment_202707": {
+        "eff_date": "2027-07-01",
+        "cutoff_legacy": "2027-06-30",
+        "act_no": "법률 제22150호 (2026-12-22 공포)",
+        "min_years": 20,
+        "limit_formula": "경영연수 × 20억 원 (50년 이상 최대 1,000억 원)",
+        "post_mgmt_years_base": 10,
+        "shortfall_extension": "20~30년 미만은 (30년 - 경영연수) 추가 연장, 최장 20년",
+        "review_committee": true
       },
       "verified": true
     },
@@ -49,12 +59,22 @@
       "url": "https://www.law.go.kr/법령/상속세및증여세법",
       "mst": "276123",
       "eff_date": "2026-01-02",
-      "check_target": "5년 사후관리 정규직/총급여 유지율(90%) 및 중소기업 납부유예 요건",
+      "check_target": "~2027-06-30 종전 5년 사후관리(90% 유지) vs 2027-07-01 시행(법률 제22150호) 기본 10년(20~30년 미만 부족기간 추가 연장)·심사위원회 심사 및 중소기업 납부유예",
       "values": {
         "post_mgmt_years": 5,
         "employment_payroll_keep_pct": 90,
         "payment_deferral_sme_article": "§72조의2",
-        "bill_2026_confirmed": false
+        "bill_2026_confirmed": true
+      },
+      "amendment_202707": {
+        "eff_date": "2027-07-01",
+        "cutoff_legacy": "2027-06-30",
+        "act_no": "법률 제22150호 (2026-12-22 공포)",
+        "min_years": 20,
+        "limit_formula": "경영연수 × 20억 원 (50년 이상 최대 1,000억 원)",
+        "post_mgmt_years_base": 10,
+        "shortfall_extension": "20~30년 미만은 (30년 - 경영연수) 추가 연장, 최장 20년",
+        "review_committee": true
       },
       "verified": true
     },
@@ -65,14 +85,25 @@
       "eff_date": "2026-09-18",
       "decree_mst": "292453",
       "decree_eff_date": "2026-12-03",
-      "check_target": "증여자 연령(60세), 공제액(10억), 10%/20% 과표 구간(현행 120억 확정), 한도(300/400/600억)",
+      "check_target": "증여자 연령(60세), 공제액(10억), 10%/20% 과표 구간 및 2027-07-01 시행(법률 제22150호) 경영 20년 이상·사후관리 10년 확대",
       "values": {
         "donor_min_age": 60,
         "base_deduction_krw": 1000000000,
         "low_rate_threshold_krw": 12000000000,
         "low_rate_pct": 10,
         "high_rate_pct": 20,
-        "max_limit_30y_krw": 60000000000
+        "max_limit_30y_krw": 60000000000,
+        "bill_2026_confirmed": true
+      },
+      "amendment_202707": {
+        "eff_date": "2027-07-01",
+        "cutoff_legacy": "2027-06-30",
+        "act_no": "법률 제22150호 (2026-12-22 공포)",
+        "min_years": 20,
+        "limit_formula": "경영연수 × 20억 원 (50년 이상 최대 1,000억 원)",
+        "post_mgmt_years_base": 10,
+        "shortfall_extension": "20~30년 미만은 (30년 - 경영연수) 추가 연장, 최장 20년",
+        "review_committee": true
       },
       "verified": true
     },

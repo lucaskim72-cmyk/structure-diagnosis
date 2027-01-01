@@ -100,6 +100,19 @@ function buildPaths(answers, byId, legal) {
   const giftVerified = Boolean(legal?.items?.gift_special_rate?.verified && legal?.checked_at);
   const deductVerified = Boolean(legal?.items?.inherit_deduction_limit?.verified && legal?.checked_at);
 
+  // 2027-07-01 가업승계 대폭 개정(법률 제22150호) 전·후 시점 비교
+  const amendCard = {
+    id: 'amendment_202707_window',
+    title: '2027년 7월 1일 가업승계 대폭 개정 전·후 시점 비교 (6월 30일 마감 주의)',
+    body: '2026년 12월 22일 공포된 법률 제22150호에 따라 2027년 6월 30일까지는 종전 기준(계속 경영 10년 이상·사후관리 5년), 2027년 7월 1일부터는 강화 기준(계속 경영 20년 이상·경영연수×20억 최대 1,000억·사후관리 기본 10년 이상, 20~30년 미만은 부족 기간 추가 연장·심사위원회 심사 도입)이 적용됩니다.',
+    lawKeys: ['inherit_deduction_limit', 'inherit_post_mgmt', 'gift_special_rate'],
+  };
+  if (answers.years === '10to20') {
+    out.unshift(amendCard);
+  } else if (!hardFail) {
+    out.push(amendCard);
+  }
+
   // 신규 교차 경로 1: 배당 선행 vs 승계 선행 순서 점검
   if (['5to20', '20to50', 'over50'].includes(answers.retained) || answers.div_hist === 'none') {
     out.push({
