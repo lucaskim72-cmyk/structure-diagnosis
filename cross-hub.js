@@ -90,25 +90,47 @@ function injectStyles() {
   const style = document.createElement("style");
   style.id = "cross-hub-style";
   style.textContent = `
-    .hub-back-pill {
+    .hub-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .hub-back-pill,
+    .hub-home-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin: 0 0 16px;
       padding: 7px 14px;
       border-radius: 999px;
-      border: 1.5px solid #C5A365;
-      background: rgba(197, 163, 101, 0.14);
-      color: #F5ECDA;
       font-size: 0.84rem;
       font-weight: 700;
       text-decoration: none;
       letter-spacing: -0.01em;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .hub-back-pill {
+      border: 1.5px solid #C5A365;
+      background: rgba(197, 163, 101, 0.14);
+      color: #F5ECDA;
     }
     .hub-back-pill:hover,
     .hub-back-pill:focus-visible {
       background: rgba(197, 163, 101, 0.28);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .hub-home-pill {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .hub-home-pill:hover,
+    .hub-home-pill:focus-visible {
+      border-color: rgba(245, 236, 218, 0.65);
+      background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
       transform: translateY(-1px);
       outline: none;
