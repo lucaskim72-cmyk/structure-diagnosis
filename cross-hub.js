@@ -37,13 +37,13 @@ const FALLBACK_CATALOG = {
     },
     {
       id: "payroll-check",
-      status: "soon",
+      status: "live",
       category: "payroll",
       categoryLabel: "급여·인건비",
-      title: "연말 인건비 1분 점검",
+      title: "2027 연초 인건비·원천징수 1분 점검",
       duration: "약 1분 · 6문항",
-      summary: "최저임금·퇴직연금·임원 보수 규정 3대 핵심 리스크를 1분 만에 사전 점검합니다.",
-      url: ""
+      summary: "2027 최저임금·4대보험 변화, 1월 원천징수 실무 순서, 임원 보수 규정을 1분 만에 점검합니다.",
+      url: "https://lucaskim72-cmyk.github.io/structure-diagnosis/payroll/"
     },
     {
       id: "tax-invoice-evidence",
@@ -75,6 +75,23 @@ function resolveToolUrl(rawUrl, hubUrl) {
     return target.toString();
   } catch {
     return rawUrl;
+  }
+}
+
+function resolveHubUrl(hubUrl) {
+  if (!hubUrl) return "";
+  try {
+    const target = new URL(hubUrl, window.location.href);
+    const cur = new URLSearchParams(window.location.search);
+    for (const k of SAFE_PARAMS) {
+      const v = cur.get(k);
+      if (v && !target.searchParams.has(k)) {
+        target.searchParams.set(k, v.slice(0, 80));
+      }
+    }
+    return target.toString();
+  } catch {
+    return hubUrl;
   }
 }
 
@@ -364,7 +381,7 @@ function renderWidget(section, catalog, currentTool, hubUrl) {
 
   const footer = el("div", "cross-hub-footer");
   const allBtn = el("a", "cross-hub-all-btn", "전체 자가진단 센터 보기 →");
-  allBtn.href = resolveToolUrl(hubUrl, hubUrl) || hubUrl;
+  allBtn.href = resolveHubUrl(hubUrl) || hubUrl;
   footer.appendChild(allBtn);
   box.appendChild(footer);
 
